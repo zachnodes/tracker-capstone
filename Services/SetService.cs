@@ -7,11 +7,32 @@ namespace melee_tracker_capstone.Services
 {
     public class SetService
     {
-        private readonly AppDbContext _context; // use your real DbContext name
+        private readonly AppDbContext _context;
 
         public SetService(AppDbContext context)
         {
             _context = context;
+        }
+
+        public async Task<List<SetSummary>> GetSetsAsync(Guid userId)
+        {
+            var query = from s in _context.Sets
+                        where s.UserId == userId
+                        orderby s.PlayedAt descending
+                        select new SetSummary
+                        {
+                            Id = s.Id,
+                            OpponentTag = s.Opponent.Tag,
+                            TournamentName = s.Tournament != null ? s.Tournament.Name : null,
+                            RoundName = s.RoundName,
+                            ScoreUser = s.ScoreUser,
+                            ScoreOpponent = s.ScoreOpponent,
+                            Result = s.Result,
+                            Source = s.Source,
+                            PlayedAt = s.PlayedAt
+                        };
+
+            return await query.ToListAsync();
         }
 
         public async Task<Guid> CreateManualSetAsync(Guid userId, CreateSetRequest request)
@@ -41,7 +62,7 @@ namespace melee_tracker_capstone.Services
             return set.Id;
         }
 
-        private async Task<Opponent> GetOrCreateOpponentAsync(Guid userId, string tag)
+        public async Task<Opponent> GetOrCreateOpponentAsync(Guid userId, string tag)
         {
             var query = from o in _context.Opponents
                         where o.UserId == userId && o.Tag == tag

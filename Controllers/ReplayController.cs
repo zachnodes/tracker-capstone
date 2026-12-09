@@ -34,6 +34,30 @@ namespace melee_tracker_capstone.Controllers
 
         }
 
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> GetAll()
+        {
+            var userIdClaim = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
+            if (userIdClaim == null) return Unauthorized();
+
+            var replays = await _replayService.GetCompletedReplays(Guid.Parse(userIdClaim));
+            return Ok(replays);
+        }
+
+        [HttpGet("{id}/frames")]
+        [Authorize]
+        public async Task<IActionResult> GetFrames(Guid id)
+        {
+            var userIdClaim = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
+            if (userIdClaim == null) return Unauthorized();
+
+            var stream = await _replayService.GetProcessedReplay(id, Guid.Parse(userIdClaim));
+            if (stream == null) return NotFound();
+
+            return File(stream, "application/json");
+        }
+
 
     }
 }

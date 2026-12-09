@@ -3,6 +3,7 @@ using Amazon.S3.Model;
 using melee_tracker_capstone.Data;
 using melee_tracker_capstone.Data.Entities;
 using melee_tracker_capstone.DTOs;
+using Microsoft.EntityFrameworkCore;
 
 namespace melee_tracker_capstone.Services
 {
@@ -65,6 +66,33 @@ namespace melee_tracker_capstone.Services
             };
         }
 
-        
+        public async Task<List<ReplaySummary>> GetCompletedReplays(Guid userId)
+        {
+            return await _context.Replays
+                .Where(r => r.UserId == userId && r.Status == ReplayStatus.Complete)
+                .OrderByDescending(r => r.PlayedAt ?? r.UploadedAt)
+                .Select(r => new ReplaySummary
+                {
+                    Id = r.Id,
+                    StageId = r.StageId,
+                    PlayedAt = r.PlayedAt,
+                    LastFrame = r.LastFrame,
+                    UploadedAt = r.UploadedAt,
+                })
+                .ToListAsync();
+        }
+
+        public async Task<Stream> GetProcessedReplay(Guid replayId, Guid userId)
+        {
+            var replay = await _context.Replays
+                .FirstOrDefaultAsync(r => r.Id == replayId && r.UserId == userId);
+
+            if (replay == null || replay.ProcessedS3Key == null) return null;
+
+            var response = await _s3Client.GetObjectAsync(_config["AWS:BucketName"], replay.ProcessedS3Key);
+            return response.ResponseStream;
+        }
+
+
     }
 }

@@ -25,6 +25,13 @@ public partial class User
     [Column("created_at")]
     public DateTime CreatedAt { get; set; }
 
+    [Column("startgg_player_id")]
+    [StringLength(100)]
+    public string? StartggPlayerId { get; set; }
+
+    [Column("startgg_last_synced_at")]
+    public DateTime? StartggLastSyncedAt { get; set; }
+
     [InverseProperty("User")]
     public virtual ICollection<Opponent> Opponents { get; set; } = new List<Opponent>();
 

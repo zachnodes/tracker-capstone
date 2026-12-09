@@ -7,12 +7,13 @@ using Microsoft.EntityFrameworkCore;
 using System.IdentityModel.Tokens.Jwt;
 using Amazon.S3;
 using melee_tracker_capstone.Data.Entities;
+using System.Text.Json.Serialization;
 using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddJsonOptions(ConfigureJson);
 builder.Services.AddDefaultAWSOptions(builder.Configuration.GetAWSOptions());
 builder.Services.AddAWSService<IAmazonS3>();
 builder.Services.AddSingleton<RabbitMQPublisher>();
@@ -23,6 +24,12 @@ builder.Services.AddHostedService<ReplayProcessedConsumer>();
 //    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
+static void ConfigureJson(Microsoft.AspNetCore.Mvc.JsonOptions options)
+{
+    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+}
+
 
 var dataSourceBuilder = new NpgsqlDataSourceBuilder(connectionString);
 dataSourceBuilder.MapEnum<ReplayStatus>("replay_status");
@@ -44,6 +51,9 @@ builder.Services.AddScoped<ReplayService>();
 
 // Set service
 builder.Services.AddScoped<SetService>();
+
+builder.Services.AddHttpClient<StartggClient>();
+builder.Services.AddScoped<StartggSyncService>();
 
 // JWT authentication
 var jwtSecret = builder.Configuration["Jwt:Secret"]!;

@@ -19,6 +19,17 @@ namespace melee_tracker_capstone.Controllers
             _setService = setService;
         }
 
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> GetAll()
+        {
+            var userIdClaim = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
+            if (userIdClaim == null) return Unauthorized();
+
+            var sets = await _setService.GetSetsAsync(Guid.Parse(userIdClaim));
+            return Ok(sets);
+        }
+
         [HttpPost("create")]
         [Authorize]
         public async Task<IActionResult> Create(CreateSetRequest request)
