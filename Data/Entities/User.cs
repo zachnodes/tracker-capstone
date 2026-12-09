@@ -32,6 +32,10 @@ public partial class User
     [Column("startgg_last_synced_at")]
     public DateTime? StartggLastSyncedAt { get; set; }
 
+    [Column("connect_code")]
+    [StringLength(20)]
+    public string? ConnectCode { get; set; }
+
     [InverseProperty("User")]
     public virtual ICollection<Opponent> Opponents { get; set; } = new List<Opponent>();
 

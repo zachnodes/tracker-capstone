@@ -45,6 +45,17 @@ namespace melee_tracker_capstone.Controllers
             return Ok(replays);
         }
 
+        [HttpGet("analytics")]
+        [Authorize]
+        public async Task<IActionResult> GetAnalytics()
+        {
+            var userIdClaim = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
+            if (userIdClaim == null) return Unauthorized();
+
+            var analytics = await _replayService.GetAnalytics(Guid.Parse(userIdClaim));
+            return Ok(analytics);
+        }
+
         [HttpGet("{id}/frames")]
         [Authorize]
         public async Task<IActionResult> GetFrames(Guid id)
