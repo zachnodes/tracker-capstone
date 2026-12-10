@@ -56,6 +56,46 @@ namespace melee_tracker_capstone.Services
             return GenerateToken(user);
         }
 
+        // Profile details that can change after login, so /me reads them from the database
+        public async Task<(string? connectCode, string? startggPlayerId)> GetProfileDetailsAsync(Guid userId)
+        {
+            var details = await _context.Users
+                .Where(u => u.Id == userId)
+                .Select(u => new { u.ConnectCode, u.StartggPlayerId })
+                .FirstOrDefaultAsync();
+
+            return (details?.ConnectCode, details?.StartggPlayerId);
+        }
+
+        // Returns null on success, or an error message to show the user
+        public async Task<string?> SetConnectCodeAsync(Guid userId, string? connectCode)
+        {
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId);
+            if (user == null) return "User not found.";
+
+            var code = connectCode?.Trim().ToUpperInvariant();
+
+            if (string.IsNullOrEmpty(code))
+            {
+                user.ConnectCode = null; // clearing the code
+            }
+            else
+            {
+                // Slippi connect codes look like ABC#123
+                if (!System.Text.RegularExpressions.Regex.IsMatch(code, "^[A-Z0-9]{1,8}#[0-9]{1,4}$"))
+                    return "That doesn't look like a Slippi connect code. It should look like ABC#123.";
+
+                var takenByOther = await _context.Users.AnyAsync(u => u.Id != userId && u.ConnectCode == code);
+                if (takenByOther)
+                    return "That connect code is already used by another account.";
+
+                user.ConnectCode = code;
+            }
+
+            await _context.SaveChangesAsync();
+            return null;
+        }
+
         private TokenResponse GenerateToken(User user) 
         {
             var secret = _config["Jwt:Secret"]!;
@@ -71,7 +111,8 @@ namespace melee_tracker_capstone.Services
         {
             new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
             new Claim(JwtRegisteredClaimNames.Email, user.Email),
-            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+            new Claim("role", user.Role)
         };
 
             var token = new JwtSecurityToken(

@@ -35,10 +35,10 @@ public partial class Set
     public string? RoundName { get; set; }
 
     [Column("score_user")]
-    public int ScoreUser { get; set; }
+    public int? ScoreUser { get; set; }
 
     [Column("score_opponent")]
-    public int ScoreOpponent { get; set; }
+    public int? ScoreOpponent { get; set; }
 
     [Column("user_character_id")]
     public Guid? UserCharacterId { get; set; }
@@ -63,7 +63,7 @@ public partial class Set
     public BracketType? BracketType { get; set; }
 
     [Column("result")]
-    public ResultType Result { get; set; }
+    public ResultType? Result { get; set; } // null = no result, e.g. a friendly
 
     [Column("source")]
     public SourceType Source { get; set; }

@@ -38,6 +38,10 @@ namespace melee_tracker_capstone.Controllers
             if (userIdClaim == null) return Unauthorized();
             var userId = Guid.Parse(userIdClaim);
 
+            var error = SetService.ValidateSet(request.OpponentTag, request.ScoreUser, request.ScoreOpponent, request.Result);
+            if (error != null)
+                return BadRequest(new { message = error });
+
             var id = await _setService.CreateManualSetAsync(userId, request);
 
             return Ok(id);

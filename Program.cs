@@ -52,6 +52,9 @@ builder.Services.AddScoped<ReplayService>();
 // Set service
 builder.Services.AddScoped<SetService>();
 
+// Admin service
+builder.Services.AddScoped<AdminService>();
+
 builder.Services.AddHttpClient<StartggClient>();
 builder.Services.AddScoped<StartggSyncService>();
 
@@ -68,6 +71,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         options.MapInboundClaims = false;
         options.TokenValidationParameters = new TokenValidationParameters
         {
+            RoleClaimType = "role", // matches the claim name AuthService puts in the token
             ValidateIssuer = true,
             ValidateAudience = true,
             ValidateLifetime = true,

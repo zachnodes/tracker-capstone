@@ -68,15 +68,34 @@ namespace melee_tracker_capstone.Controllers
 
         [Authorize]
         [HttpGet("me")]
-        public IActionResult Me()
+        public async Task<IActionResult> Me()
         {
             var userId = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
             var email = User.FindFirst(JwtRegisteredClaimNames.Email)?.Value;
+            var role = User.FindFirst("role")?.Value ?? "User";
 
             if (userId == null)
                 return Unauthorized();
 
-            return Ok(new { userId, email});
+            // These can change after login, so read them from the database, not the token
+            var (connectCode, startggPlayerId) = await _authService.GetProfileDetailsAsync(Guid.Parse(userId));
+
+            return Ok(new { userId, email, role, connectCode, startggPlayerId });
+        }
+
+        [Authorize]
+        [HttpPut("connect-code")]
+        public async Task<IActionResult> SetConnectCode([FromBody] ConnectCodeRequest request)
+        {
+            var userId = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
+            if (userId == null)
+                return Unauthorized();
+
+            var error = await _authService.SetConnectCodeAsync(Guid.Parse(userId), request.ConnectCode);
+            if (error != null)
+                return BadRequest(new { message = error });
+
+            return NoContent();
         }
 
     }

@@ -40,16 +40,18 @@ namespace melee_tracker_capstone.Services
             var tag = request.OpponentTag.Trim();
 
             var opponent = await GetOrCreateOpponentAsync(userId, tag);
+            var tournament = await GetOrCreateTournamentAsync(userId, request.TournamentName, request.PlayedAt);
 
             var set = new Set
             {
                 UserId = userId,
                 OpponentId = opponent.Id,
-                RoundName = request.RoundName,
+                Tournament = tournament,
+                RoundName = string.IsNullOrWhiteSpace(request.RoundName) ? null : request.RoundName.Trim(),
                 BracketType = request.BracketType,
                 ScoreUser = request.ScoreUser,
                 ScoreOpponent = request.ScoreOpponent,
-                Result = request.ScoreUser > request.ScoreOpponent ? ResultType.Win : ResultType.Loss,
+                Result = request.Result,
                 UserCharacterId = request.UserCharacterId,
                 OpponentCharacterId = request.OpponentCharacterId,
                 PlayedAt = request.PlayedAt.ToUniversalTime(),
@@ -60,6 +62,51 @@ namespace melee_tracker_capstone.Services
             _context.Sets.Add(set);
             await _context.SaveChangesAsync();
             return set.Id;
+        }
+
+        // Checks a manually entered or edited set. Returns null if it's fine, or a message for the user.
+        public static string? ValidateSet(string? opponentTag, int? scoreUser, int? scoreOpponent, ResultType? result)
+        {
+            if (string.IsNullOrWhiteSpace(opponentTag))
+                return "Opponent tag is required.";
+
+            if (scoreUser.HasValue != scoreOpponent.HasValue)
+                return "Enter both scores, or leave both empty.";
+
+            if (scoreUser < 0 || scoreOpponent < 0)
+                return "Scores can't be negative.";
+
+            if (scoreUser.HasValue && result.HasValue)
+            {
+                if (scoreUser == scoreOpponent)
+                    return "A set with a result can't be tied. Choose \"No result\" for a tie.";
+                bool scoreSaysWin = scoreUser > scoreOpponent;
+                if (scoreSaysWin != (result == ResultType.Win))
+                    return "The result doesn't match the score.";
+            }
+
+            return null;
+        }
+
+        // Finds the user's tournament by name, or creates a manual one. Empty name = no tournament.
+        public async Task<Tournament?> GetOrCreateTournamentAsync(Guid userId, string? name, DateTime playedAt)
+        {
+            var tournamentName = name?.Trim();
+            if (string.IsNullOrEmpty(tournamentName)) return null;
+
+            var tournament = await _context.Tournaments
+                .FirstOrDefaultAsync(t => t.UserId == userId && t.Name == tournamentName);
+            if (tournament != null) return tournament;
+
+            tournament = new Tournament
+            {
+                UserId = userId,
+                Name = tournamentName,
+                EventDate = DateOnly.FromDateTime(playedAt),
+                Source = SourceType.Manual,
+            };
+            _context.Tournaments.Add(tournament);
+            return tournament;
         }
 
         public async Task<Opponent> GetOrCreateOpponentAsync(Guid userId, string tag)

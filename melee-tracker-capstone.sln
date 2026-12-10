@@ -5,6 +5,8 @@ VisualStudioVersion = 17.11.35303.130
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "melee-tracker-capstone", "melee-tracker-capstone.csproj", "{4F1CF22D-9C69-4EBF-B2A4-A2E2B2E7B2BC}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MeleeTracker.Tests", "Tests\MeleeTracker.Tests.csproj", "{2B5FC873-C82E-40DC-8259-6703DA720E79}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +17,10 @@ Global
 		{4F1CF22D-9C69-4EBF-B2A4-A2E2B2E7B2BC}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4F1CF22D-9C69-4EBF-B2A4-A2E2B2E7B2BC}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4F1CF22D-9C69-4EBF-B2A4-A2E2B2E7B2BC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2B5FC873-C82E-40DC-8259-6703DA720E79}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2B5FC873-C82E-40DC-8259-6703DA720E79}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2B5FC873-C82E-40DC-8259-6703DA720E79}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2B5FC873-C82E-40DC-8259-6703DA720E79}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
